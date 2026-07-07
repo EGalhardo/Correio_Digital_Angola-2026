@@ -2,11 +2,14 @@ import 'dotenv/config';
 import { createClient } from '@supabase/supabase-js';
 import ws from 'ws';
 
+// SECURITY FIX: removidas credenciais hardcoded do código-fonte
+// Integração Supabase 2026 - Correio Digital Angola
+// Project ID: klrclczcahfycfdxzdqs
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://klrclczcahfycfdxzdqs.supabase.co';
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtscmNsY3pjYWhmeWNmZHh6ZHFzIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MTUxNDE5MywiZXhwIjoyMDk3MDkwMTkzfQ.Mj6gZ6iCvydeNg7frF_iVeFxSCoNdOC1WWO2dFGjiU0';
-const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtscmNsY3pjYWhmeWNmZHh6ZHFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MTQxOTMsImV4cCI6MjA5NzA5MDE5M30.30ziwSxCgO7ndKXtkLrfOCd1suTMuUY_CHFak0uaSS8';
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '';
+const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 const localBootstrap = (process.env.VITE_ENABLE_LOCAL_BOOTSTRAP || 'true') !== 'false';
-const mockFallback = (process.env.VITE_ENABLE_MOCK_FALLBACK || 'true') !== 'false';
+const mockFallback = (process.env.VITE_ENABLE_MOCK_FALLBACK || 'false') !== 'false';
 const autoSeed = (process.env.VITE_ENABLE_SUPABASE_AUTO_SEED || 'false') === 'true';
 
 const key = serviceRoleKey || anonKey;

@@ -15,11 +15,38 @@ import {
 } from '../src/constants/mocks';
 import { INBOX } from '../src/constants/data';
 
+// Integração Supabase 2026 - Correio Digital Angola
+// Project ID: klrclczcahfycfdxzdqs
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://klrclczcahfycfdxzdqs.supabase.co';
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtscmNsY3pjYWhmeWNmZHh6ZHFzIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MTUxNDE5MywiZXhwIjoyMDk3MDkwMTkzfQ.Mj6gZ6iCvydeNg7frF_iVeFxSCoNdOC1WWO2dFGjiU0';
+const supabaseKey = 
+  process.env.SUPABASE_SERVICE_ROLE_KEY || 
+  process.env.SUPABASE_SECRET_KEY ||
+  process.env.SUPABASE_ANON_KEY || 
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY || 
+  '';
 
 if (!supabaseUrl || !supabaseKey) {
-  console.error('Supabase credentials are missing. Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or ANON).');
+  console.error('Supabase credentials are missing. Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or ANON) no ficheiro .env');
+  console.error('Veja .env.example para referência. NUNCA faça hardcode de chaves no código-fonte.');
+  console.error('Project: Correio Digital Angola (klrclczcahfycfdxzdqs)');
+  process.exit(1);
+}
+
+console.log(`[CDA] Conectando Supabase: ${supabaseUrl}`);
+console.log(`[CDA] Project ID: klrclczcahfycfdxzdqs`);
+console.log(`[CDA] Key type: ${supabaseKey.startsWith('sb_secret') ? 'SECRET_KEY' : supabaseKey.startsWith('sb_publishable') ? 'PUBLISHABLE_KEY' : supabaseKey.includes('service_role') ? 'SERVICE_ROLE_JWT' : 'ANON_JWT'}`);
+
+// SECURITY: validar URL
+try {
+  const parsed = new URL(supabaseUrl);
+  if (!parsed.hostname.endsWith('.supabase.co') && !parsed.hostname.includes('localhost')) {
+    console.error('Supabase URL inválida ou suspeita:', parsed.hostname);
+    process.exit(1);
+  }
+} catch {
+  console.error('SUPABASE_URL malformada');
   process.exit(1);
 }
 

@@ -20,8 +20,8 @@ async function startServer() {
   // Initialize AI Studio Gemini Client
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
   
-  // Initialize Groq Client
-  const groqApiKey = process.env.GROQ_API_KEY || process.env.Teste01 || '';
+  // Initialize Groq Client - SECURITY FIX: removido fallback inseguro Teste01
+  const groqApiKey = process.env.GROQ_API_KEY || '';
   
   let groq: Groq | null = null;
   if (groqApiKey) {
@@ -33,11 +33,11 @@ async function startServer() {
   }
 
   if (!apiKey) {
-    console.warn("CRITICAL: No Gemini API Key found!");
+    console.warn("CRITICAL: No Gemini API Key found! Configure GEMINI_API_KEY no .env");
   }
   
   if (!groqApiKey) {
-    console.warn("CRITICAL: No Groq API Key found (Checked GROQ_API_KEY and Teste01)!");
+    console.warn("CRITICAL: No Groq API Key found (Configure GROQ_API_KEY no .env)!");
   }
 
   let ai: GoogleGenAI | null = null;
@@ -59,14 +59,35 @@ async function startServer() {
 
   const getRuntimeFlags = () => ({
     local_bootstrap: (process.env.VITE_ENABLE_LOCAL_BOOTSTRAP || 'true') !== 'false',
-    mock_fallback: (process.env.VITE_ENABLE_MOCK_FALLBACK || 'true') !== 'false',
+    mock_fallback: (process.env.VITE_ENABLE_MOCK_FALLBACK || 'false') !== 'false',
     supabase_auto_seed: (process.env.VITE_ENABLE_SUPABASE_AUTO_SEED || 'false') === 'true',
   });
 
   const createSupabaseAdminClient = () => {
     const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://klrclczcahfycfdxzdqs.supabase.co';
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtscmNsY3pjYWhmeWNmZHh6ZHFzIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MTUxNDE5MywiZXhwIjoyMDk3MDkwMTkzfQ.Mj6gZ6iCvydeNg7frF_iVeFxSCoNdOC1WWO2dFGjiU0';
-    if (!url || !serviceKey) return null;
+    // Integração 2026: suporta SERVICE_ROLE, SECRET_KEY e ANON_KEY / PUBLISHABLE_KEY
+    const serviceKey = 
+      process.env.SUPABASE_SERVICE_ROLE_KEY || 
+      process.env.SUPABASE_SECRET_KEY ||
+      process.env.SUPABASE_ANON_KEY || 
+      process.env.VITE_SUPABASE_ANON_KEY ||
+      process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+      '';
+    if (!url || !serviceKey) {
+      console.warn('Supabase Admin Client: credenciais ausentes. Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no .env');
+      console.warn('Project: Correio Digital Angola (klrclczcahfycfdxzdqs)');
+      return null;
+    }
+    // SECURITY: validação de URL para prevenir SSRF
+    try {
+      const parsed = new URL(url);
+      if (!parsed.hostname.endsWith('.supabase.co') && !parsed.hostname.includes('localhost') && !parsed.hostname.includes('127.0.0.1')) {
+        console.warn('Supabase URL suspeita bloqueada:', parsed.hostname);
+        return null;
+      }
+    } catch {
+      return null;
+    }
     return createClient(url, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false }
     });
@@ -162,7 +183,7 @@ async function startServer() {
       if (ai) {
         try {
           const response = await ai.models.generateContent({
-            model: "gemini-3.5-flash",
+            model: "gemini-2.0-flash",
             contents: userPrompt,
             config: {
               systemInstruction: systemPrompt,
@@ -334,7 +355,7 @@ Se o utilizador pedir para explicar o que está aberto, resumir a página, ou fi
           }));
 
           const response = await ai.models.generateContent({
-            model: "gemini-3.5-flash",
+            model: "gemini-2.0-flash",
             contents: formattedContents,
             config: {
               systemInstruction: finalSystemPrompt,
@@ -413,7 +434,7 @@ Se o utilizador pedir para explicar o que está aberto, resumir a página, ou fi
     }, 20000);
 
     try {
-      console.log("Connecting to Gemini Live with model: gemini-3.1-flash-live-preview");
+      console.log("Connecting to Gemini Live with model: gemini-2.0-flash-live-001");
       
       const CDA_PROJECT_INFO = `
 O Correio Digital de Angola moderniza a administração ao tornar o Bilhete de Identidade o endereço oficial dos cidadãos. 
@@ -429,7 +450,7 @@ A nossa inteligência artificial ajuda a traduzir termos jurídicos complexos e 
       const govSysInstr = `Você é o Consultor de Segurança e Redação Oficial do Governo de Angola. ${CDA_PROJECT_INFO} Sua função é auxiliar administradores na gestão de protocolos e redação de normas. Inicie saudando e perguntando como pode ser útil. Seja eficiente, formal, institucional e conhecedor das normas de protocolo. Não utilize asteriscos ou símbolos na sua fala. Utilize sempre o nome completo Correio Digital de Angola.`;
 
       const session = await ai.live.connect({
-        model: "gemini-3.1-flash-live-preview",
+        model: "gemini-2.0-flash-live-001",
         callbacks: {
           onmessage: (message: LiveServerMessage) => {
             if (message.serverContent) {
@@ -738,7 +759,7 @@ ${JSON.stringify(texts, null, 2)}`;
       if (apiKey) {
         try {
           const response = await ai.models.generateContent({
-            model: "gemini-3.5-flash",
+            model: "gemini-2.0-flash",
             contents: userPrompt,
             config: {
               systemInstruction: systemPrompt,

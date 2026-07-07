@@ -1,8 +1,11 @@
 {
-  "name": "react-example",
+  "name": "correio-digital-angola-oficial-2026",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "description": "Correio Digital Angola - Plataforma nacional de correspondência digital oficial 2026",
+  "author": "EGalhardo <edlasio.galhardo@gmail.com>",
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
@@ -12,6 +15,8 @@
     "seed:supabase": "tsx scripts/bootstrapSupabase.ts",
     "verify:supabase": "tsx scripts/verifySupabase.ts",
     "test:interop": "tsx scripts/testInteroperabilidade.ts",
+    "test:pilot": "tsx scripts/pilotComprehensive.ts",
+    "test:interconexao": "tsx scripts/pilotInterconexaoCompleta.ts",
     "production:readiness": "tsx scripts/productionReadiness.ts"
   },
   "dependencies": {
